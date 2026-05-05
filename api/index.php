@@ -15,28 +15,55 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
   exit();
 }
 
-// Autoload classes
-spl_autoload_register(function ($class) {
-  $file = str_replace('\\', '/', $class) . '.php';
-  if (file_exists($file)) {
-    require_once $file;
+function normalizeRequestPath(): string {
+  $requestPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
+  $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME']));
+
+  if ($scriptDir !== '/' && strpos($requestPath, $scriptDir) === 0) {
+    $requestPath = substr($requestPath, strlen($scriptDir));
   }
-});
 
-// Get request method and path
-$method = $_SERVER['REQUEST_METHOD'];
-$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-$path = str_replace('/api', '', $path);
+  if ($requestPath === false || $requestPath === '') {
+    return '/';
+  }
 
-// Route requests
-if (strpos($path, '/users') === 0) {
-  require_once 'routes/user.routes.php';
-  handleUserRoutes($method, $path);
-} elseif ($path === '/') {
-  http_response_code(200);
-  echo json_encode(['message' => 'Servidor backend activo']);
-} else {
+  if (strpos($requestPath, '/index.php') === 0) {
+    $requestPath = substr($requestPath, strlen('/index.php')) ?: '/';
+  }
+
+  $normalizedPath = '/' . trim($requestPath, '/');
+
+  return $normalizedPath === '/' ? $normalizedPath : rtrim($normalizedPath, '/');
+}
+
+function dispatchRequest(string $method, string $path): void {
+  $routes = [
+    '/ingresos' => [
+      'file' => __DIR__ . '/../routes/ingresos.php',
+      'handler' => 'handleIngresosRoutes',
+    ],
+  ];
+
+  foreach ($routes as $prefix => $route) {
+    if ($path === $prefix || strpos($path, $prefix . '/') === 0) {
+      require_once $route['file'];
+      $route['handler']($method, $path);
+      return;
+    }
+  }
+
+  if ($path === '/') {
+    http_response_code(200);
+    echo json_encode(['message' => 'Servidor backend activo']);
+    return;
+  }
+
   http_response_code(404);
   echo json_encode(['error' => 'Ruta no encontrada']);
 }
+
+$method = $_SERVER['REQUEST_METHOD'];
+$path = normalizeRequestPath();
+
+dispatchRequest($method, $path);
 ?>

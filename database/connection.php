@@ -1,9 +1,9 @@
 <?php
 // Database connection
-define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
-define('DB_USER', getenv('DB_USER') ?: 'root');
-define('DB_PASSWORD', getenv('DB_PASSWORD') ?: '');
-define('DB_NAME', getenv('DB_NAME') ?: 'test');
+define('DB_HOST', getenv('DB_HOST') ?: 'sql202.infinityfree.com');
+define('DB_USER', getenv('DB_USER') ?: 'if0_41710395');
+define('DB_PASSWORD', getenv('DB_PASSWORD') ?: 'bgCGG87D4RDlBz');
+define('DB_NAME', getenv('DB_NAME') ?: 'if0_41710395_mula');
 define('DB_PORT', getenv('DB_PORT') ?: 3306);
 
 // Create connection

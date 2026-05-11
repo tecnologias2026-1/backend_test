@@ -5,20 +5,14 @@ global $conn;
 
 function getIngresosModel() {
   global $conn;
-  
-  $query = "SELECT * FROM ingresos";
-  $result = $conn->query($query);
-  
-  if (!$result) {
+
+  try {
+    $query = "SELECT * FROM ingresos";
+    $stmt = $conn->query($query);
+    return $stmt->fetchAll();
+  } catch (PDOException $e) {
     return false;
   }
-  
-  $ingresos = [];
-  while ($row = $result->fetch_assoc()) {
-    $ingresos[] = $row;
-  }
-  
-  return $ingresos;
 }
 
 ?>
